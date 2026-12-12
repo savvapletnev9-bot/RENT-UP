@@ -34,6 +34,8 @@ async def background():
 async def lifespan(app: FastAPI):
     await init_db()
     await services.seed_catalog()
+    from . import tonconnect
+    await tonconnect.init_wallet()
     try:
         await tgbot.setup_webhook()
     except Exception:

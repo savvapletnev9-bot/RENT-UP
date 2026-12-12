@@ -89,6 +89,18 @@ class Order(Base):
     reminded: Mapped[bool] = mapped_column(Boolean, default=False)
 
 
+class TcSession(Base):
+    """Подключение кошелька к Fragment арендатора (автоаренда)."""
+    __tablename__ = "tc_sessions"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    order_id: Mapped[int] = mapped_column(ForeignKey("orders.id"))
+    client_id: Mapped[str] = mapped_column(String(64))
+    session_sk: Mapped[str] = mapped_column(String(64))
+    event_id: Mapped[int] = mapped_column(BigInteger)
+    connected_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    disconnected_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
 class Payment(Base):
     __tablename__ = "payments"
     __table_args__ = (UniqueConstraint("tx_hash"),)

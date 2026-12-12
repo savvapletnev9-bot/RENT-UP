@@ -39,3 +39,9 @@ RESERVE_MINUTES = int(_env("RESERVE_MINUTES", "15"))
 MIN_DAYS = 1
 MAX_DAYS = 30
 SUPPORT_CONTACT = _env("SUPPORT_CONTACT", "@solo_last")
+
+# Автоаренда юзернейма через Fragment (тестовый лот).
+# AUTO_LOT — ключ лота, например u:terhup; кошелёк W5, где лежит только этот юзернейм.
+AUTO_LOT = _env("AUTO_LOT")
+AUTO_WALLET_ADDRESS = _env("AUTO_WALLET_ADDRESS")
+AUTO_WALLET_MNEMONIC = _env("AUTO_WALLET_MNEMONIC")   # 24 слова — ТОЛЬКО в Render, не в коде

@@ -2,6 +2,7 @@
 import json
 import logging
 import secrets
+import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -9,8 +10,8 @@ import httpx
 from sqlalchemy import func, select, update
 from sqlalchemy.exc import IntegrityError
 
-from . import config, pricing, tonpay
-from .db import (AuditLog, Lot, NftItem, Notification, Order, Payment, Session, User, now)
+from . import config, pricing, tonconnect, tonpay
+from .db import (AuditLog, Lot, NftItem, Notification, Order, Payment, Session, TcSession, User, now)
 
 log = logging.getLogger("rentup")
 
@@ -209,6 +210,12 @@ async def check_payments(notify=None) -> int:
             s.add(Payment(order_id=order.id, tx_hash=t.tx_hash, sender=t.sender, amount_nano=t.amount_nano))
             order.status = "paid"
             order.paid_at = now()
+            lot = await s.get(Lot, order.lot_id)
+            auto = is_auto(lot)
+            if auto:  # автоаренда: сразу активна, срок идёт с момента оплаты
+                order.status = "active"
+                order.starts_at = order.paid_at
+                order.ends_at = order.paid_at + timedelta(days=order.days)
             try:
                 await s.commit()
             except IntegrityError:  # эта транзакция уже засчитана
@@ -218,7 +225,7 @@ async def check_payments(notify=None) -> int:
         found += 1
         log.info("оплачен заказ %s (%s)", o.code, t.tx_hash)
         if notify:
-            await notify("paid", o.id)
+            await notify("paid_auto" if auto else "paid", o.id)
     return found
 
 
@@ -243,6 +250,24 @@ async def tick(notify=None):
         if ids_end:
             await s.execute(update(Order).where(Order.id.in_(ids_end)).values(status="ended"))
         await s.commit()
+    # автоаренда: по окончании срока бот сам отключает кошелёк от Fragment арендатора
+    ids_auto_closed = []
+    for oid in ids_end:
+        async with Session() as s:
+            o = await s.get(Order, oid)
+            lot = await s.get(Lot, o.lot_id)
+        if config.AUTO_LOT and lot.key == config.AUTO_LOT:
+            try:
+                await disconnect_order(oid)
+                async with Session() as s:
+                    o = await s.get(Order, oid)
+                    o.status = "closed"
+                    s.add(AuditLog(admin_id=0, action="auto_disconnect", details=o.code))
+                    await s.commit()
+                ids_auto_closed.append(oid)
+            except Exception:
+                log.exception("не удалось отключить %s", oid)
+    ids_end = [i for i in ids_end if i not in ids_auto_closed]
     await check_payments(notify)
     if notify:
         for i in ids_exp:
@@ -251,6 +276,8 @@ async def tick(notify=None):
             await notify("soon", i)
         for i in ids_end:
             await notify("ended", i)
+        for i in ids_auto_closed:
+            await notify("auto_ended", i)
 
 
 async def once(key: str) -> bool:
@@ -283,3 +310,46 @@ async def admin_set_status(admin_id: int, order_id: int, action: str) -> Order |
         s.add(AuditLog(admin_id=admin_id, action=f"order_{action}", details=o.code))
         await s.commit()
         return o
+
+
+# ---------- автоаренда через Fragment ----------
+
+def is_auto(lot) -> bool:
+    w = tonconnect.wallet()
+    return bool(lot and config.AUTO_LOT and lot.key == config.AUTO_LOT and w and w.ok)
+
+
+async def active_auto_order(user_id: int):
+    async with Session() as s:
+        return (await s.execute(select(Order, Lot).join(Lot, Lot.id == Order.lot_id).where(
+            Order.user_id == user_id, Order.status == "active", Lot.key == config.AUTO_LOT,
+            Order.ends_at > now()).order_by(Order.id.desc()))).first()
+
+
+async def connect_for_order(order: Order, req: "tonconnect.ConnectRequest"):
+    w = tonconnect.wallet()
+    if not (w and w.ok):
+        raise tonconnect.TcError("Автоподключение временно недоступно. Напишите /support.")
+    await disconnect_order(order.id)          # старое подключение этого заказа — закрываем
+    sk = tonconnect.new_session_key()
+    event_id = int(time.time() * 1000)
+    await tonconnect.bridge_send(sk, req.client_id, w.connect_event(req, event_id))
+    async with Session() as s:
+        s.add(TcSession(order_id=order.id, client_id=req.client_id, session_sk=sk, event_id=event_id))
+        await s.commit()
+
+
+async def disconnect_order(order_id: int):
+    async with Session() as s:
+        sessions = (await s.scalars(select(TcSession).where(TcSession.order_id == order_id,
+                                                            TcSession.disconnected_at.is_(None)))).all()
+    for ts in sessions:
+        try:
+            await tonconnect.bridge_send(ts.session_sk, ts.client_id,
+                                         {"event": "disconnect", "id": ts.event_id + 1, "payload": {}})
+        except Exception as e:
+            log.warning("disconnect %s: %s", ts.id, e)
+        async with Session() as s:
+            x = await s.get(TcSession, ts.id)
+            x.disconnected_at = now()
+            await s.commit()

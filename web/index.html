@@ -321,7 +321,8 @@ function showPay(o,title){
 }
 async function checkPay(code){
   try{const o=await api('api/orders/'+encodeURIComponent(code)+'/check',{method:'POST'});
-    if(o.status==='paid'||o.status==='active'){close();toast('Оплата получена! Ждите выдачу');loadOrders()}
+    if(o.status==='active'){close();toast('Оплата получена! Инструкция — в сообщении от бота');loadOrders()}
+    else if(o.status==='paid'){close();toast('Оплата получена! Ждите выдачу');loadOrders()}
     else if(o.status==='reserved')toast('Оплата пока не найдена. Подождите 1–2 минуты');
     else{toast('Статус: '+(OST[o.status]||[o.status])[0]);loadOrders()}}catch(e){toast(e.message)}
 }

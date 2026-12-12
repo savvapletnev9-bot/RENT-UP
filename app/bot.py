@@ -10,7 +10,7 @@ from aiogram.types import (CallbackQuery, InlineKeyboardButton, InlineKeyboardMa
                            WebAppInfo)
 from sqlalchemy import func, select
 
-from . import config, pricing, services
+from . import config, pricing, services, tonconnect
 from .db import Admin, Lot, Order, Session, SupportMessage, User
 
 log = logging.getLogger("rentup.bot")
@@ -119,6 +119,80 @@ def admin_kb(o: Order):
     return InlineKeyboardMarkup(inline_keyboard=[btn]) if btn else None
 
 
+def unplug_kb(o: Order):
+    return InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(
+        text="🔌 Отключить сейчас и закрыть", callback_data=f"unplug:{o.id}")]])
+
+
+@r.callback_query(F.data.startswith("unplug:"))
+async def unplug(c: CallbackQuery):
+    if not await is_admin(c.from_user.id):
+        return await c.answer("Нет доступа", show_alert=True)
+    oid = int(c.data.split(":")[1])
+    await services.disconnect_order(oid)
+    o = await services.admin_set_status(c.from_user.id, oid, "close")
+    await c.answer("Отключено")
+    await c.message.edit_reply_markup(reply_markup=None)
+    if o:
+        await safe_send(o.user_id, f"Аренда {o.code} завершена администратором. Юзернейм отключён.")
+
+
+@r.message(Command("autostatus"))
+async def autostatus(m: Message):
+    if not await is_admin(m.from_user.id):
+        return await m.answer("Команда недоступна.")
+    w = tonconnect.wallet()
+    if not config.AUTO_LOT:
+        return await m.answer("Автоаренда выключена: в Render не задан AUTO_LOT.")
+    if not w:
+        return await m.answer("Кошелёк автоаренды не загружен. Проверьте AUTO_WALLET_MNEMONIC и AUTO_WALLET_ADDRESS в Render.")
+    if not w.ok:
+        await w.self_check()
+    await m.answer(f"Лот: <b>{esc(config.AUTO_LOT)}</b>\nКошелёк: <code>{esc(w.friendly)}</code>\n"
+                   + ("✅ Проверка пройдена: 24 слова подходят к адресу, автоподключение работает."
+                      if w.ok else f"❌ {esc(w.problem)}"))
+
+
+async def handle_connect(m: Message, text: str):
+    row = await services.active_auto_order(m.from_user.id)
+    if not row:
+        return await m.answer("У вас нет активной автоаренды. Сначала оплатите юзернейм в RENT UP.", reply_markup=app_kb())
+    o, l = row
+    try:
+        req = tonconnect.parse_link(text)
+        await services.connect_for_order(o, req)
+    except tonconnect.TcError as e:
+        return await m.answer(f"❌ {esc(e)}")
+    except Exception:
+        log.exception("connect")
+        return await m.answer("❌ Не получилось подключиться. Нажмите на Fragment Connect TON ещё раз и пришлите новую ссылку.")
+    await m.answer(f"✅ <b>Подключено!</b>\nТеперь на fragment.com: <b>My Assets</b> → {esc(l.title)} → "
+                   "<b>Assign to Telegram</b> → выберите свой аккаунт.\n\n"
+                   "Если на Fragment кошелёк не появился за минуту — обновите страницу. "
+                   "Не помогло — нажмите Connect TON заново и пришлите новую ссылку.")
+
+
+@r.message(F.text.contains("tc://") | F.text.contains("ton-connect"))
+async def tc_text(m: Message):
+    await handle_connect(m, m.text)
+
+
+@r.message(F.photo)
+async def tc_photo(m: Message):
+    row = await services.active_auto_order(m.from_user.id)
+    if not row:
+        return await m.answer("Фото получено, но активной автоаренды нет. Если нужна помощь — /support.")
+    try:
+        f = await bot.download(m.photo[-1])
+        text = tonconnect.decode_qr(f.read())
+    except tonconnect.TcError as e:
+        return await m.answer(f"❌ {esc(e)}")
+    except Exception:
+        log.exception("qr")
+        return await m.answer("❌ Не удалось прочитать QR-код. Пришлите ссылку через Copy Link.")
+    await handle_connect(m, text)
+
+
 @r.callback_query(F.data.startswith("adm:"))
 async def admin_action(c: CallbackQuery):
     if not await is_admin(c.from_user.id):
@@ -158,6 +232,27 @@ async def notify(event: str, order_id: int):
                                    "Администратор скоро выдаст аренду — мы пришлём сообщение.")
         if config.ADMIN_ID:
             await safe_send(config.ADMIN_ID, "💰 Новая оплата!\n" + order_text(o, l, u), reply_markup=admin_kb(o))
+    elif event == "paid_auto":
+        name = esc(l.title)
+        await safe_send(o.user_id,
+            f"✅ Оплата за заказ <b>{o.code}</b> получена! {name} ваш на {o.days} сут.\n\n"
+            "<b>Как поставить юзернейм себе (2 минуты):</b>\n"
+            "1. Откройте в браузере <b>fragment.com</b> и войдите своим Telegram (Log in).\n"
+            "2. Нажмите <b>Connect TON</b>. Свой кошелёк НЕ выбирайте — найдите QR-код и нажмите <b>Copy Link</b> "
+            "(или сделайте скриншот QR-кода).\n"
+            "3. Пришлите эту ссылку или скриншот сюда, в бот.\n"
+            f"4. Когда бот ответит «Подключено», на Fragment откройте <b>My Assets</b> → {name} → "
+            "<b>Assign to Telegram</b> (Назначить в Telegram) → выберите свой аккаунт.\n\n"
+            "Ссылка живёт несколько минут — присылайте сразу. Бот никогда не просит сид-фразу, пароли и коды Telegram.")
+        if config.ADMIN_ID:
+            await safe_send(config.ADMIN_ID, "🤖 Автоаренда оплачена, клиент подключает сам:\n" + order_text(o, l, u),
+                            reply_markup=unplug_kb(o))
+    elif event == "auto_ended":
+        await safe_send(o.user_id, f"Срок аренды <b>{esc(l.title)}</b> закончился (заказ {o.code}). "
+                                   "Юзернейм отключён. Спасибо, что выбрали RENT UP!")
+        if config.ADMIN_ID:
+            await safe_send(config.ADMIN_ID, f"🤖 Автоаренда {o.code} ({esc(l.title)}) завершена: кошелёк отключён от Fragment клиента. "
+                                             "Проверьте, что юзернейм пропал у клиента.")
     elif event == "expired":
         await safe_send(o.user_id, f"Бронь по заказу {o.code} снята: оплата не поступила вовремя. "
                                    "Если вы уже отправили TON — напишите /support с номером заказа.")

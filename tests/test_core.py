@@ -73,3 +73,14 @@ def test_payment_match():
 def test_payment_before_order_ignored():
     transfers = tonpay.parse_transactions([tx("h9", 900_000_000, "RU-999999", utime=100)])
     assert tonpay.match_payment(transfers, "RU-999999", 900_000_000, set(), not_before=200) is None
+
+
+def test_cells_and_boc():
+    import base64
+    from app import tonwallet as tw
+    assert tw.Cell().hash().hex() == "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+    v3 = base64.b64decode("te6cckEBAQEAcQAA3v8AIN0gggFMl7ohggEznLqxn3Gw7UTQ0x/THzHXC//jBOCk8mCDCNcYINMf0x/TH/gjE7vyY+1E0NMf0x/T/9FRMrryoVFEuvKiBPkBVBBV+RDyo/gAkyDXSpbTB9QC+wDo0QGkyMsfyx/L/8ntVMbXNxk=")
+    c = tw.boc_parse(v3)
+    assert c.hash().hex() == "84dafa449f98a6987789ba232358072bc0f76dc4524002a5d0918b9a75d2d599"
+    assert tw.boc_parse(tw.boc_serialize(c)).hash() == c.hash()
+    assert tw.W5_MAINNET_WALLET_ID == 2147483409
