@@ -1,0 +1,30 @@
+# Настройка для Render (New → Blueprint). Всё создаётся автоматически.
+services:
+  - type: web
+    name: rentup
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false          # вводится вручную при создании, в код не попадает
+      - key: ADMIN_TELEGRAM_ID
+        sync: false
+      - key: TON_WALLET_ADDRESS
+        sync: false
+      - key: TON_NETWORK
+        value: mainnet
+      - key: WEBHOOK_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: rentup-db
+          property: connectionString
+
+databases:
+  - name: rentup-db
+    plan: free

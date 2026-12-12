@@ -1,0 +1,1054 @@
+{
+"colors": {
+"Серый": "#8f949b",
+"Чёрный": "#1b1b1b",
+"Медный": "#b8692f",
+"Голубой": "#2a8fe0",
+"Бирюзовый": "#2b8fae",
+"Фиолетовый": "#9b5be0",
+"Синий": "#5b62e8",
+"Красный": "#e0454f",
+"Тёплый серый": "#a8a49c",
+"Золотой": "#c9a227"
+},
+"sets": {
+"medal": {
+"price": 0.2,
+"until": "2026-12-19T18:00",
+"n": 6
+},
+"halloween": {
+"price": 0.9,
+"until": "2026-12-12T17:00",
+"n": 9
+},
+"gray": {
+"price": 0.4,
+"until": "2026-12-12T17:00",
+"n": 12
+},
+"orange": {
+"price": 0.2,
+"until": "busy",
+"n": 6
+},
+"spark": {
+"price": 0.2,
+"until": "2026-12-16T22:30",
+"n": 6
+},
+"silver": {
+"price": 0.2,
+"until": "2026-12-19T18:00",
+"n": 6
+},
+"teal": {
+"price": 0.2,
+"until": "2026-12-12T17:00",
+"n": 6
+},
+"purple": {
+"price": 1,
+"until": "2026-12-14T18:00",
+"n": 24
+},
+"bluered": {
+"price": 0.3,
+"until": "2026-12-20T17:10",
+"n": 9
+},
+"redgray": {
+"price": 0.3,
+"until": null,
+"n": 9
+},
+"green": {
+"price": 0.2,
+"until": "2026-12-19T18:00",
+"n": 6
+},
+"gold": {
+"price": 0.2,
+"until": "2026-12-12T17:00",
+"n": 6
+},
+"violet": {
+"price": 0.4,
+"until": "2026-12-13T16:00",
+"n": 12
+}
+},
+"items": [
+{
+"img": "nft/medal_1.webp",
+"num": 92146,
+"col": "Victory Medal",
+"bg": "Серый",
+"set": "medal"
+},
+{
+"img": "nft/medal_2.webp",
+"num": 82505,
+"col": "Victory Medal",
+"bg": "Серый",
+"set": "medal"
+},
+{
+"img": "nft/medal_3.webp",
+"num": 25719,
+"col": "Victory Medal",
+"bg": "Серый",
+"set": "medal"
+},
+{
+"img": "nft/medal_4.webp",
+"num": 17866,
+"col": "Victory Medal",
+"bg": "Серый",
+"set": "medal"
+},
+{
+"img": "nft/medal_5.webp",
+"num": 1628,
+"col": "Victory Medal",
+"bg": "Серый",
+"set": "medal"
+},
+{
+"img": "nft/medal_6.webp",
+"num": 22267,
+"col": "Victory Medal",
+"bg": "Серый",
+"set": "medal"
+},
+{
+"img": "nft/halloween_1.webp",
+"num": 51604,
+"col": "Hex Pot",
+"bg": "Чёрный",
+"set": "halloween"
+},
+{
+"img": "nft/halloween_2.webp",
+"num": 89667,
+"col": "Jelly Bunny",
+"bg": "Чёрный",
+"set": "halloween"
+},
+{
+"img": "nft/halloween_3.webp",
+"num": 355926,
+"col": null,
+"bg": "Чёрный",
+"set": "halloween"
+},
+{
+"img": "nft/halloween_4.webp",
+"num": 129927,
+"col": null,
+"bg": "Чёрный",
+"set": "halloween"
+},
+{
+"img": "nft/halloween_5.webp",
+"num": 73860,
+"col": null,
+"bg": "Чёрный",
+"set": "halloween"
+},
+{
+"img": "nft/halloween_6.webp",
+"num": 133976,
+"col": null,
+"bg": "Чёрный",
+"set": "halloween"
+},
+{
+"img": "nft/halloween_7.webp",
+"num": 15462,
+"col": "Homemade Cake",
+"bg": "Чёрный",
+"set": "halloween"
+},
+{
+"img": "nft/halloween_8.webp",
+"num": 45446,
+"col": "Ginger Cookie",
+"bg": "Чёрный",
+"set": "halloween"
+},
+{
+"img": "nft/halloween_9.webp",
+"num": 154691,
+"col": "B-Day Candle",
+"bg": "Чёрный",
+"set": "halloween"
+},
+{
+"img": "nft/gray_1.webp",
+"num": 276406,
+"col": "Lol Pop",
+"bg": "Серый",
+"set": "gray"
+},
+{
+"img": "nft/gray_2.webp",
+"num": 29476,
+"col": "Jolly Chimp",
+"bg": "Серый",
+"set": "gray"
+},
+{
+"img": "nft/gray_3.webp",
+"num": 74011,
+"col": "Moon Pendant",
+"bg": "Серый",
+"set": "gray"
+},
+{
+"img": "nft/gray_4.webp",
+"num": 188030,
+"col": "Pet Snake",
+"bg": "Серый",
+"set": "gray"
+},
+{
+"img": "nft/gray_5.webp",
+"num": 67541,
+"col": null,
+"bg": "Серый",
+"set": "gray"
+},
+{
+"img": "nft/gray_6.webp",
+"num": 97507,
+"col": "Pet Snake",
+"bg": "Серый",
+"set": "gray"
+},
+{
+"img": "nft/gray_7.webp",
+"num": 61906,
+"col": "Pool Float",
+"bg": "Серый",
+"set": "gray"
+},
+{
+"img": "nft/gray_8.webp",
+"num": 35415,
+"col": "Hypno Lollipop",
+"bg": "Серый",
+"set": "gray"
+},
+{
+"img": "nft/gray_9.webp",
+"num": 96086,
+"col": "Pool Float",
+"bg": "Серый",
+"set": "gray"
+},
+{
+"img": "nft/gray_10.webp",
+"num": 151226,
+"col": "Pet Snake",
+"bg": "Серый",
+"set": "gray"
+},
+{
+"img": "nft/gray_11.webp",
+"num": 162017,
+"col": null,
+"bg": "Серый",
+"set": "gray"
+},
+{
+"img": "nft/gray_12.webp",
+"num": 187224,
+"col": "Pet Snake",
+"bg": "Серый",
+"set": "gray"
+},
+{
+"img": "nft/orange_1.webp",
+"num": 50007,
+"col": "Santa Hat",
+"bg": "Медный",
+"set": "orange"
+},
+{
+"img": "nft/orange_2.webp",
+"num": 196346,
+"col": "Instant Ramen",
+"bg": "Медный",
+"set": "orange"
+},
+{
+"img": "nft/orange_3.webp",
+"num": 100940,
+"col": null,
+"bg": "Медный",
+"set": "orange"
+},
+{
+"img": "nft/orange_4.webp",
+"num": 31156,
+"col": null,
+"bg": "Медный",
+"set": "orange"
+},
+{
+"img": "nft/orange_5.webp",
+"num": 138606,
+"col": null,
+"bg": "Медный",
+"set": "orange"
+},
+{
+"img": "nft/orange_6.webp",
+"num": 59134,
+"col": "Desk Calendar",
+"bg": "Медный",
+"set": "orange"
+},
+{
+"img": "nft/spark_1.webp",
+"num": 82651,
+"col": null,
+"bg": "Голубой",
+"set": "spark"
+},
+{
+"img": "nft/spark_2.webp",
+"num": 49005,
+"col": null,
+"bg": "Голубой",
+"set": "spark"
+},
+{
+"img": "nft/spark_3.webp",
+"num": 261161,
+"col": null,
+"bg": "Голубой",
+"set": "spark"
+},
+{
+"img": "nft/spark_4.webp",
+"num": 204979,
+"col": null,
+"bg": "Голубой",
+"set": "spark"
+},
+{
+"img": "nft/spark_5.webp",
+"num": 159691,
+"col": null,
+"bg": "Голубой",
+"set": "spark"
+},
+{
+"img": "nft/spark_6.webp",
+"num": 124560,
+"col": null,
+"bg": "Голубой",
+"set": "spark"
+},
+{
+"img": "nft/silver_1.webp",
+"num": 110241,
+"col": "Candy Cane",
+"bg": "Серый",
+"set": "silver"
+},
+{
+"img": "nft/silver_2.webp",
+"num": 75841,
+"col": "Winter Wreath",
+"bg": "Серый",
+"set": "silver"
+},
+{
+"img": "nft/silver_3.webp",
+"num": 152252,
+"col": "Candy Cane",
+"bg": "Серый",
+"set": "silver"
+},
+{
+"img": "nft/silver_4.webp",
+"num": 169933,
+"col": "Snake Box",
+"bg": "Серый",
+"set": "silver"
+},
+{
+"img": "nft/silver_5.webp",
+"num": 479,
+"col": "Snow Mittens",
+"bg": "Серый",
+"set": "silver"
+},
+{
+"img": "nft/silver_6.webp",
+"num": 142266,
+"col": "Swag Bag",
+"bg": "Серый",
+"set": "silver"
+},
+{
+"img": "nft/teal_1.webp",
+"num": 55684,
+"col": "Easter Egg",
+"bg": "Бирюзовый",
+"set": "teal"
+},
+{
+"img": "nft/teal_2.webp",
+"num": 8872,
+"col": null,
+"bg": "Бирюзовый",
+"set": "teal"
+},
+{
+"img": "nft/teal_3.webp",
+"num": 21076,
+"col": "Tama Gadget",
+"bg": "Бирюзовый",
+"set": "teal"
+},
+{
+"img": "nft/teal_4.webp",
+"num": 15391,
+"col": "Jester Hat",
+"bg": "Бирюзовый",
+"set": "teal"
+},
+{
+"img": "nft/teal_5.webp",
+"num": 5269,
+"col": "Candy Cane",
+"bg": "Бирюзовый",
+"set": "teal"
+},
+{
+"img": "nft/teal_6.webp",
+"num": 157629,
+"col": "Pet Snake",
+"bg": "Бирюзовый",
+"set": "teal"
+},
+{
+"img": "nft/purpleA_1.webp",
+"num": 115606,
+"col": "Whip Cupcake",
+"bg": "Фиолетовый",
+"set": "purple"
+},
+{
+"img": "nft/purpleA_2.webp",
+"num": 202971,
+"col": "Whip Cupcake",
+"bg": "Фиолетовый",
+"set": "purple"
+},
+{
+"img": "nft/purpleA_3.webp",
+"num": 4199,
+"col": "Whip Cupcake",
+"bg": "Фиолетовый",
+"set": "purple"
+},
+{
+"img": "nft/purpleA_4.webp",
+"num": 132933,
+"col": "Candy Cane",
+"bg": "Фиолетовый",
+"set": "purple"
+},
+{
+"img": "nft/purpleA_5.webp",
+"num": 191315,
+"col": "Candy Cane",
+"bg": "Фиолетовый",
+"set": "purple"
+},
+{
+"img": "nft/purpleA_6.webp",
+"num": 208648,
+"col": "Candy Cane",
+"bg": "Фиолетовый",
+"set": "purple"
+},
+{
+"img": "nft/purpleA_7.webp",
+"num": 2267,
+"col": "Snake Box",
+"bg": "Фиолетовый",
+"set": "purple"
+},
+{
+"img": "nft/purpleA_8.webp",
+"num": 83378,
+"col": "Snake Box",
+"bg": "Фиолетовый",
+"set": "purple"
+},
+{
+"img": "nft/purpleA_9.webp",
+"num": 86766,
+"col": "Snake Box",
+"bg": "Фиолетовый",
+"set": "purple"
+},
+{
+"img": "nft/purpleA_10.webp",
+"num": 102787,
+"col": null,
+"bg": "Фиолетовый",
+"set": "purple"
+},
+{
+"img": "nft/purpleA_11.webp",
+"num": 179321,
+"col": null,
+"bg": "Фиолетовый",
+"set": "purple"
+},
+{
+"img": "nft/purpleA_12.webp",
+"num": 293173,
+"col": null,
+"bg": "Фиолетовый",
+"set": "purple"
+},
+{
+"img": "nft/purpleB_1.webp",
+"num": 22866,
+"col": "Vintage Cigar",
+"bg": "Фиолетовый",
+"set": "purple"
+},
+{
+"img": "nft/purpleB_2.webp",
+"num": 26887,
+"col": "Toy Bear",
+"bg": "Фиолетовый",
+"set": "purple"
+},
+{
+"img": "nft/purpleB_3.webp",
+"num": 26593,
+"col": "Vintage Cigar",
+"bg": "Фиолетовый",
+"set": "purple"
+},
+{
+"img": "nft/purpleB_4.webp",
+"num": 63053,
+"col": "Low Rider",
+"bg": "Фиолетовый",
+"set": "purple"
+},
+{
+"img": "nft/purpleB_5.webp",
+"num": 107951,
+"col": null,
+"bg": "Фиолетовый",
+"set": "purple"
+},
+{
+"img": "nft/purpleB_6.webp",
+"num": 96423,
+"col": "Low Rider",
+"bg": "Фиолетовый",
+"set": "purple"
+},
+{
+"img": "nft/purpleB_7.webp",
+"num": 210251,
+"col": "Ice Cream",
+"bg": "Фиолетовый",
+"set": "purple"
+},
+{
+"img": "nft/purpleB_8.webp",
+"num": 42444,
+"col": "Ice Cream",
+"bg": "Фиолетовый",
+"set": "purple"
+},
+{
+"img": "nft/purpleB_9.webp",
+"num": 54719,
+"col": "Ice Cream",
+"bg": "Фиолетовый",
+"set": "purple"
+},
+{
+"img": "nft/purpleB_10.webp",
+"num": 249134,
+"col": "Instant Ramen",
+"bg": "Фиолетовый",
+"set": "purple"
+},
+{
+"img": "nft/purpleB_11.webp",
+"num": 67136,
+"col": "Instant Ramen",
+"bg": "Фиолетовый",
+"set": "purple"
+},
+{
+"img": "nft/purpleB_12.webp",
+"num": 80569,
+"col": "Instant Ramen",
+"bg": "Фиолетовый",
+"set": "purple"
+},
+{
+"img": "nft/bluered_1.webp",
+"num": 80048,
+"col": null,
+"bg": "Синий",
+"set": "bluered"
+},
+{
+"img": "nft/bluered_2.webp",
+"num": 27556,
+"col": null,
+"bg": "Синий",
+"set": "bluered"
+},
+{
+"img": "nft/bluered_3.webp",
+"num": 156422,
+"col": null,
+"bg": "Синий",
+"set": "bluered"
+},
+{
+"img": "nft/bluered_4.webp",
+"num": 135143,
+"col": null,
+"bg": "Синий",
+"set": "bluered"
+},
+{
+"img": "nft/bluered_5.webp",
+"num": 81446,
+"col": null,
+"bg": "Красный",
+"set": "bluered"
+},
+{
+"img": "nft/bluered_6.webp",
+"num": 13503,
+"col": null,
+"bg": "Синий",
+"set": "bluered"
+},
+{
+"img": "nft/bluered_7.webp",
+"num": 21785,
+"col": null,
+"bg": "Красный",
+"set": "bluered"
+},
+{
+"img": "nft/bluered_8.webp",
+"num": 25185,
+"col": null,
+"bg": "Красный",
+"set": "bluered"
+},
+{
+"img": "nft/bluered_9.webp",
+"num": 49895,
+"col": null,
+"bg": "Красный",
+"set": "bluered"
+},
+{
+"img": "nft/redgray_1.webp",
+"num": 138473,
+"col": null,
+"bg": "Серый",
+"set": "redgray"
+},
+{
+"img": "nft/redgray_2.webp",
+"num": 195388,
+"col": null,
+"bg": "Серый",
+"set": "redgray"
+},
+{
+"img": "nft/redgray_3.webp",
+"num": 77086,
+"col": null,
+"bg": "Серый",
+"set": "redgray"
+},
+{
+"img": "nft/redgray_4.webp",
+"num": 137786,
+"col": null,
+"bg": "Серый",
+"set": "redgray"
+},
+{
+"img": "nft/redgray_5.webp",
+"num": 20576,
+"col": null,
+"bg": "Серый",
+"set": "redgray"
+},
+{
+"img": "nft/redgray_6.webp",
+"num": 87278,
+"col": null,
+"bg": "Серый",
+"set": "redgray"
+},
+{
+"img": "nft/redgray_7.webp",
+"num": 47243,
+"col": "Pet Snake",
+"bg": "Серый",
+"set": "redgray"
+},
+{
+"img": "nft/redgray_8.webp",
+"num": 549656,
+"col": null,
+"bg": "Серый",
+"set": "redgray"
+},
+{
+"img": "nft/redgray_9.webp",
+"num": 52537,
+"col": "Desk Calendar",
+"bg": "Серый",
+"set": "redgray"
+},
+{
+"img": "nft/green_1.webp",
+"num": 107314,
+"col": null,
+"bg": "Тёплый серый",
+"set": "green"
+},
+{
+"img": "nft/green_2.webp",
+"num": 110309,
+"col": null,
+"bg": "Тёплый серый",
+"set": "green"
+},
+{
+"img": "nft/green_3.webp",
+"num": 167058,
+"col": null,
+"bg": "Тёплый серый",
+"set": "green"
+},
+{
+"img": "nft/green_4.webp",
+"num": 169377,
+"col": null,
+"bg": "Тёплый серый",
+"set": "green"
+},
+{
+"img": "nft/green_5.webp",
+"num": 35329,
+"col": null,
+"bg": "Тёплый серый",
+"set": "green"
+},
+{
+"img": "nft/green_6.webp",
+"num": 56869,
+"col": null,
+"bg": "Тёплый серый",
+"set": "green"
+},
+{
+"img": "nft/gold_1.webp",
+"num": 285848,
+"col": null,
+"bg": "Золотой",
+"set": "gold"
+},
+{
+"img": "nft/gold_2.webp",
+"num": 238296,
+"col": null,
+"bg": "Золотой",
+"set": "gold"
+},
+{
+"img": "nft/gold_3.webp",
+"num": 58242,
+"col": null,
+"bg": "Золотой",
+"set": "gold"
+},
+{
+"img": "nft/gold_4.webp",
+"num": 216812,
+"col": null,
+"bg": "Золотой",
+"set": "gold"
+},
+{
+"img": "nft/gold_5.webp",
+"num": 26323,
+"col": "Jester Hat",
+"bg": "Золотой",
+"set": "gold"
+},
+{
+"img": "nft/gold_6.webp",
+"num": 361226,
+"col": "Ice Cream",
+"bg": "Золотой",
+"set": "gold"
+},
+{
+"img": "nft/violet_1.webp",
+"num": 0,
+"col": "Sleigh Bell",
+"bg": "Фиолетовый",
+"set": "violet"
+},
+{
+"img": "nft/violet_2.webp",
+"num": 0,
+"col": "Record Player",
+"bg": "Фиолетовый",
+"set": "violet"
+},
+{
+"img": "nft/violet_3.webp",
+"num": 0,
+"col": "Top Hat",
+"bg": "Фиолетовый",
+"set": "violet"
+},
+{
+"img": "nft/violet_4.webp",
+"num": 272682,
+"col": "Ice Cream",
+"bg": "Фиолетовый",
+"set": "violet"
+},
+{
+"img": "nft/violet_5.webp",
+"num": 184308,
+"col": "Ice Cream",
+"bg": "Фиолетовый",
+"set": "violet"
+},
+{
+"img": "nft/violet_6.webp",
+"num": 163085,
+"col": "Ice Cream",
+"bg": "Фиолетовый",
+"set": "violet"
+},
+{
+"img": "nft/violet_7.webp",
+"num": 149291,
+"col": null,
+"bg": "Фиолетовый",
+"set": "violet"
+},
+{
+"img": "nft/violet_8.webp",
+"num": 3137,
+"col": null,
+"bg": "Фиолетовый",
+"set": "violet"
+},
+{
+"img": "nft/violet_9.webp",
+"num": 158708,
+"col": null,
+"bg": "Фиолетовый",
+"set": "violet"
+},
+{
+"img": "nft/violet_10.webp",
+"num": 3536,
+"col": null,
+"bg": "Фиолетовый",
+"set": "violet"
+},
+{
+"img": "nft/violet_11.webp",
+"num": 76200,
+"col": null,
+"bg": "Фиолетовый",
+"set": "violet"
+},
+{
+"img": "nft/violet_12.webp",
+"num": 169850,
+"col": "Cookie Heart",
+"bg": "Фиолетовый",
+"set": "violet"
+}
+],
+"users": [
+{
+"name": "pozwonit",
+"until": "2026-12-14T18:00",
+"price": 0.3
+},
+{
+"name": "nepokorumuy",
+"until": "2026-12-14T18:00",
+"price": 0.2
+},
+{
+"name": "zadocsit",
+"until": "2026-12-14T18:00",
+"price": 0.3
+},
+{
+"name": "balepuna",
+"until": null,
+"price": 0.3
+},
+{
+"name": "tonacre",
+"until": "2026-12-14T18:00",
+"price": 0.3
+},
+{
+"name": "tonamok",
+"until": "2026-12-14T18:00",
+"price": 0.3
+},
+{
+"name": "terhup",
+"until": null,
+"price": 0.4
+},
+{
+"name": "yogirun",
+"until": null,
+"price": 0.3
+},
+{
+"name": "cekscar",
+"until": "2026-12-14T18:00",
+"price": 0.3
+},
+{
+"name": "razmaju",
+"until": "2026-12-14T18:00",
+"price": 0.3
+},
+{
+"name": "naredil",
+"until": "2026-12-14T18:00",
+"price": 0.3
+},
+{
+"name": "ecpsw",
+"until": null,
+"price": 0.5
+},
+{
+"name": "jeskez",
+"until": null,
+"price": 0.4
+},
+{
+"name": "uoffx",
+"until": null,
+"price": 0.5
+},
+{
+"name": "nasolil",
+"until": "2026-12-14T18:00",
+"price": 0.3
+},
+{
+"name": "ytonet",
+"until": "2026-12-14T18:00",
+"price": 0.4
+},
+{
+"name": "awbil",
+"until": null,
+"price": 0.5
+},
+{
+"name": "uorub",
+"until": null,
+"price": 0.5
+},
+{
+"name": "pizeton",
+"until": null,
+"price": 0.3
+},
+{
+"name": "apuvz",
+"until": "2026-12-21T13:40",
+"price": 0.5
+},
+{
+"name": "rapedoxers",
+"until": null,
+"price": 0.2
+},
+{
+"name": "biscayen",
+"until": "2026-12-16T17:53",
+"price": 0.3
+},
+{
+"name": "swatalis",
+"until": "2026-12-21T13:40",
+"price": 0.3
+},
+{
+"name": "otpinala",
+"until": "2026-12-16T17:53",
+"price": 0.3
+},
+{
+"name": "scam_bro",
+"until": "2027-01-02T21:30",
+"price": 0.3
+},
+{
+"name": "dabziy",
+"until": "2026-12-14T18:00",
+"price": 0.4
+},
+{
+"name": "nacax",
+"until": "2026-12-14T18:00",
+"price": 0.5
+},
+{
+"name": "imemessi",
+"until": "2026-12-14T18:00",
+"price": 0.3
+},
+{
+"name": "drafep",
+"until": null,
+"price": 0.4
+},
+{
+"name": "pugiot",
+"until": null,
+"price": 0.4
+}
+]
+}

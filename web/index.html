@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>RENT UP</title>
+<meta name="claude:search" content="Interactive prototype of a dark green Telegram Mini App marketplace for renting NFT gifts, priced in TON per day. You browse a two-column catalog of gift cards, filter by collection, background, status and price, open a rental sheet with a day slider and price breakdown, and see orders and profile tabs. Looks like a premium mobile crypto marketplace.">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#040705;--s1:#0a1710;--s2:#0f2217;--line:#183424;--ink:#f2fff6;--mute:#86a092;--acc:#2be07a;--warn:#ffb547;--bad:#ff6b6b;--r:20px}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:radial-gradient(120% 50% at 50% -8%,#0f3a22 0%,var(--bg) 55%) fixed,var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip;min-height:100vh;padding:env(safe-area-inset-top) 0 calc(104px + env(safe-area-inset-bottom))}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+img{display:block;width:100%;height:100%;object-fit:cover}
+.wrap{max-width:560px;margin:0 auto;padding:0 14px}
+.ton{display:inline-block;width:1em;height:1em;vertical-align:-.15em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;padding:18px 0 4px}
+.logo{font:800 24px/1 Unbounded,sans-serif;letter-spacing:-.5px}
+.logo b{color:var(--acc);text-shadow:0 0 18px #2be07a88}
+.sub{color:var(--mute);font-size:13px;margin-top:6px}
+.ava{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--acc),#0c6b38);display:grid;place-items:center;font-weight:800;color:#03140a;box-shadow:0 0 0 2px #2be07a33,0 6px 20px #2be07a33}
+</style>
+<div class="wrap">
+  <header class="top">
+    <div><div class="logo">RENT <b>UP</b></div><div class="sub" id="hello">Аренда NFT-подарков и юзернеймов</div></div>
+    <div class="ava">RU</div>
+  </header>
+</div>
+
+<style>
+.view{display:none}.view.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 10px}
+.seg button{height:46px;border-radius:14px;background:var(--s1);border:1px solid var(--line);font-weight:700;color:var(--mute);transition:.2s}
+.seg button.on{background:var(--acc);color:#03140a;border-color:var(--acc);box-shadow:0 6px 24px #2be07a44}
+.search{display:flex;align-items:center;gap:10px;height:46px;padding:0 14px;border-radius:14px;background:var(--s1);border:1px solid var(--line)}
+.search input{flex:1;background:none;border:0;outline:0;font-size:16px}
+.search input::placeholder{color:var(--mute)}
+.fl{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}.fl::-webkit-scrollbar{display:none}
+.chip{flex:none;height:38px;padding:0 13px;border-radius:999px;background:var(--s1);border:1px solid var(--line);color:var(--ink);font-weight:600;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.chip svg{width:15px;height:15px;opacity:.75}
+.chip.on{color:var(--acc);border-color:var(--acc);background:#2be07a14}
+.chip i{font-style:normal;background:var(--acc);color:#03140a;border-radius:99px;padding:0 6px;font-size:11px;font-weight:800}
+.count{color:var(--mute);font-size:12px;margin:10px 2px 0;display:flex;justify-content:space-between}
+.count button{color:var(--acc);font-weight:700;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.card{background:linear-gradient(180deg,#0f2318,#0a1610);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;text-align:left;display:flex;flex-direction:column;transition:transform .15s;animation:fade .3s ease both}
+.card:active{transform:scale(.97)}
+.ph{aspect-ratio:1;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 46%,var(--g) 0%,transparent 68%),#08130d}
+.ph img,.hero img,.strip img,.opt .th img,.ord .th img{object-fit:contain}
+.p3{position:absolute;inset:0;overflow:hidden;--x:0;--y:0}
+.p3 img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.p3 .b3{transform:scale(1.1) translate3d(calc(var(--x)*-6px),calc(var(--y)*-6px),0);transition:transform .35s ease-out}
+.p3 .f3{transform:translate3d(calc(var(--x)*9px),calc(var(--y)*9px),0) scale(1.06);filter:drop-shadow(0 12px 12px rgba(0,0,0,.5)) drop-shadow(0 2px 3px rgba(0,0,0,.35));transition:transform .35s ease-out}
+.shine{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at calc(50% + var(--x)*40%) calc(30% + var(--y)*40%),rgba(255,255,255,.28),transparent 48%),linear-gradient(180deg,rgba(255,255,255,.06),transparent 40%,rgba(0,0,0,.18));mix-blend-mode:soft-light}
+.card{transform:perspective(800px) rotateX(calc(var(--y,0)*-7deg)) rotateY(calc(var(--x,0)*7deg));transition:transform .35s ease-out,box-shadow .3s}
+.card.tilt{box-shadow:0 18px 40px #000b,0 0 0 1px #2be07a33}
+.hero{position:relative;transform:perspective(900px) rotateX(calc(var(--y,0)*-10deg)) rotateY(calc(var(--x,0)*10deg));transition:transform .3s ease-out}
+.hero.live .f3{animation:float 4.5s ease-in-out infinite}
+@keyframes float{0%,100%{translate:0 0;rotate:0deg}50%{translate:0 -7px;rotate:-1.5deg}}
+.hero.live .shine::after{content:"";position:absolute;inset:-50%;background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.22) 50%,transparent 58%);animation:sweep 5s ease-in-out infinite}
+@keyframes sweep{0%,60%{transform:translateX(-60%)}100%{transform:translateX(60%)}}
+.card:active .ph img{transform:scale(1.05)}
+.eye{position:absolute;right:8px;top:8px;width:28px;height:28px;border-radius:50%;background:#0006;backdrop-filter:blur(6px);display:grid;place-items:center;z-index:1}
+.eye svg{width:15px;height:15px}
+.days{position:absolute;left:8px;bottom:8px;font-size:11px;font-weight:700;padding:4px 8px;border-radius:999px;background:#000a;backdrop-filter:blur(6px);z-index:1}
+.busy{position:absolute;right:8px;bottom:8px;font-size:11px;font-weight:800;padding:4px 8px;border-radius:999px;background:#2a0d0dcc;color:#ff8f8f;z-index:1;backdrop-filter:blur(6px)}
+.meta{padding:9px 11px 11px;display:flex;flex-direction:column;flex:1}
+.nm{font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.num{color:var(--mute);font-size:12px}
+.price{margin-top:9px;height:38px;border-radius:12px;background:var(--acc);color:#03140a;font-weight:800;display:flex;align-items:center;justify-content:center;gap:4px;font-size:15px}
+.price small{font-weight:600;opacity:.65;font-size:11px}
+.card.off .price{background:#132a1d;color:var(--mute)}
+.card.off .ph img{filter:saturate(.6) brightness(.75) drop-shadow(0 10px 18px #000a)}
+.stt{font-size:12px;font-weight:700;display:flex;align-items:center;gap:6px}
+.stt::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.empty{margin:24px 0;padding:32px 20px;text-align:center;border:1px dashed var(--line);border-radius:var(--r);background:#0a171080}
+.empty h3{margin:0 0 4px;font:600 16px/1.3 Unbounded,sans-serif}
+.empty p{margin:0;color:var(--mute);font-size:14px}
+.btn{height:52px;padding:0 22px;border-radius:15px;background:var(--acc);color:#03140a;font-weight:800;box-shadow:0 8px 28px #2be07a40;width:100%;font-size:15px}
+.btn.ghost{background:var(--s1);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.btn:disabled{opacity:.4;box-shadow:none}
+.proto{font-size:11px;color:var(--mute);text-align:center;margin:18px 0 0;opacity:.7}
+</style>
+<main class="wrap">
+  <section class="view on" id="v-market">
+    <div class="seg"><button class="on" data-kind="nft">NFT-подарки</button><button data-kind="user">Юзернеймы</button></div>
+    <div id="nftBox">
+      <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#86a092" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Поиск по названию"></label>
+      <div class="fl" id="fl"></div>
+      <div class="count"><span id="cnt"></span><button id="reset" hidden>Сбросить всё</button></div>
+      <div id="list"></div>
+    </div>
+    <div id="userBox" hidden>
+      <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#86a092" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="uq" type="search" placeholder="Поиск юзернейма"></label>
+      <div class="fl" id="ufl"></div>
+      <div class="count"><span id="ucnt"></span></div>
+      <div id="ulist"></div>
+    </div>
+  </section>
+  <section class="view" id="v-orders">
+    <h2 style="font:600 22px/1.2 Unbounded,sans-serif;margin:18px 0 4px">Мои аренды</h2>
+    <div class="sub" id="ordSub"></div>
+    <div class="fl" id="ordChips"></div>
+    <div id="ordList"></div>
+  </section>
+  <section class="view" id="v-profile"></section>
+</main>
+
+<style>
+.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:min(532px,calc(100% - 28px));display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:6px;border-radius:22px;background:#0a1710e8;border:1px solid var(--line);backdrop-filter:blur(14px);box-shadow:0 10px 40px #000a;z-index:5}
+.nav button{height:48px;border-radius:16px;color:var(--mute);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px;transition:.2s}
+.nav button.on{background:var(--acc);color:#03140a}
+.nav svg{width:18px;height:18px}
+</style>
+<nav class="nav">
+  <button class="on" data-v="market"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9h18l-1.5 11h-15z"/><path d="M8 9V6a4 4 0 0 1 8 0v3"/></svg>Маркет</button>
+  <button data-v="orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Аренды</button>
+  <button data-v="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Профиль</button>
+</nav>
+
+<style>
+.veil{position:fixed;inset:0;background:#000b;opacity:0;pointer-events:none;transition:.25s;z-index:9}
+.veil.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:90vh;display:flex;flex-direction:column;background:linear-gradient(180deg,#0e2317,#060f0a);border-top:1px solid var(--line);border-radius:26px 26px 0 0;transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.8,.2,1);z-index:10}
+.sheet.on{transform:none}
+.sh-scroll{overflow-y:auto;flex:1}
+.sh-in{max-width:560px;margin:0 auto;padding:0 18px}
+.grab{width:42px;height:5px;border-radius:9px;background:#ffffff22;margin:10px auto 2px;flex:none}
+.sh-head{display:flex;justify-content:space-between;align-items:center;padding:8px 0 12px}
+.sh-head h3{margin:0;font:600 15px/1 Unbounded,sans-serif;letter-spacing:.3px}
+.x{width:34px;height:34px;border-radius:50%;background:var(--s1);display:grid;place-items:center;color:var(--mute);font-size:14px}
+.sh-foot{flex:none;border-top:1px solid var(--line);background:#060f0af0;padding:12px 0 calc(12px + env(safe-area-inset-bottom))}
+.foot2{display:grid;grid-template-columns:1fr 2fr;gap:8px}
+.topay{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.topay span{color:var(--mute)}.topay b{font:800 22px/1 Unbounded,sans-serif;color:var(--acc)}
+.hero{width:min(210px,58vw);aspect-ratio:1;margin:2px auto 10px;border-radius:28px;overflow:hidden;background:radial-gradient(circle at 50% 46%,var(--g) 0%,transparent 70%),#08130d;box-shadow:0 20px 60px #000c,0 0 0 1px var(--line)}
+.strip div{background:#08130d}
+.ut{aspect-ratio:1;display:grid;place-items:center;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 40%,#1b7a45 0%,#0d3a22 55%,#07170e 100%)}
+.ut::before{content:"@";position:absolute;right:-6%;bottom:-24%;font:800 min(42vw,190px)/1 Unbounded,sans-serif;color:#2be07a17}
+.ut::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,#ffffff05 0 2px,transparent 2px 14px)}
+.ut b{position:relative;z-index:1;font:800 clamp(13px,4.2vw,18px)/1.15 Unbounded,sans-serif;word-break:break-all;padding:0 10px;text-align:center;text-shadow:0 4px 18px #000a}
+.hero .ut b{font-size:clamp(18px,6vw,26px)}
+.ord .ut::before{font-size:60px}
+.ttl{text-align:center;font:600 19px/1.25 Unbounded,sans-serif;margin:0}
+.attrs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0 14px}
+.attrs span{font-size:12px;padding:5px 10px;border-radius:999px;background:var(--s1);border:1px solid var(--line);color:var(--mute);display:inline-flex;align-items:center;gap:6px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none;box-shadow:0 0 0 1px #fff3}
+.box{background:#0003;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:3px 0;font-size:14px}
+.row span:first-child{color:var(--mute)}
+.row.total{border-top:1px solid var(--line);margin-top:6px;padding-top:10px;font-weight:800;font-size:15px}
+.row.total span:last-child{color:var(--acc)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:9px;background:linear-gradient(90deg,var(--acc) var(--p,0%),#ffffff1a var(--p,0%));margin:14px 0 8px;outline:0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;border:5px solid var(--acc);box-shadow:0 0 14px #2be07a99}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:5px solid var(--acc)}
+.rng{display:flex;justify-content:space-between;color:var(--mute);font-size:12px}
+.strip{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-top:10px}.strip::-webkit-scrollbar{display:none}
+.strip div{flex:none;width:52px;height:52px;border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+.strip div.me{box-shadow:0 0 0 2px var(--acc)}
+.terms{font-size:13px;color:var(--mute);margin:0 0 12px}.terms b{color:var(--ink)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin:0 0 14px}
+.chk input{width:20px;height:20px;accent-color:var(--acc);flex:none;margin-top:1px}
+.addr{font-family:ui-monospace,monospace;font-size:12px;word-break:break-all;background:#000;padding:10px;border-radius:10px;border:1px solid var(--line);margin:6px 0}
+.alert{font-size:13px;padding:11px 13px;border-radius:12px;background:#ffb54714;color:var(--warn);margin-bottom:12px}
+.alert.red{background:#ff6b6b14;color:#ff9a9a}
+.opt{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border-radius:14px;background:var(--s1);border:1px solid var(--line);margin-bottom:8px;text-align:left;font-weight:600}
+.opt .th{width:44px;height:44px;flex:none;filter:drop-shadow(0 4px 8px #000a)}
+.opt .dot{width:26px;height:26px}
+.opt small{margin-left:auto;color:var(--mute);font-weight:500}
+.opt.on{border-color:var(--acc);background:#2be07a12}
+.opt.on small{color:var(--acc)}
+.osearch{width:100%;height:44px;border-radius:12px;background:var(--s1);border:1px solid var(--line);padding:0 12px;font-size:16px;outline:0;margin-bottom:10px}
+.note{color:var(--mute);text-align:center;padding:24px 10px;font-size:14px}
+</style>
+<div class="veil" id="veil"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="grab"></div><div class="sh-scroll"><div class="sh-in" id="sb"></div></div><div class="sh-foot" id="sf" hidden><div class="sh-in" id="sfi"></div></div></div>
+
+<style>
+.ord{display:flex;gap:12px;align-items:center;padding:12px;border-radius:18px;background:var(--s1);border:1px solid var(--line);margin-top:10px}
+.ord .th{width:58px;height:58px;border-radius:14px;overflow:hidden;flex:none;background:#08130d}
+.ord .s{font-size:12px;font-weight:800}
+.prof{margin-top:18px;padding:20px;border-radius:var(--r);background:linear-gradient(160deg,#134a2c,var(--s1) 60%);border:1px solid var(--line);display:flex;gap:14px;align-items:center}
+.prof .ava{width:62px;height:62px;font-size:22px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.stats div{background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center}
+.stats b{display:block;font:600 20px/1.2 Unbounded,sans-serif;color:var(--acc)}
+.stats span{font-size:12px;color:var(--mute)}
+.li{display:flex;justify-content:space-between;align-items:center;padding:14px;border-radius:16px;background:var(--s1);border:1px solid var(--line);margin-top:8px;width:100%;font-weight:600;text-align:left}
+.li span{color:var(--mute);font-weight:500;font-size:13px}
+.sw{width:44px;height:26px;border-radius:99px;background:var(--line);position:relative;transition:.2s;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+.sw.on{background:var(--acc)}.sw.on::after{left:21px}
+.toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,-160%);background:var(--s2);border:1px solid var(--acc);padding:10px 16px;border-radius:14px;font-weight:700;font-size:14px;z-index:20;transition:.3s;max-width:90%;text-align:center}
+.toast.on{transform:translate(-50%,0)}
+</style>
+<div class="toast" id="toast"></div>
+
+<script>
+(async()=>{
+const TG=window.Telegram&&window.Telegram.WebApp;try{TG&&TG.ready();TG&&TG.expand()}catch(e){}
+const INIT=(TG&&TG.initData)||'';
+const api=async(p,o={})=>{const r=await fetch(p,{...o,headers:{'Content-Type':'application/json','X-Init-Data':INIT}});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.detail||'Ошибка сети');return j};
+let D;try{D=await api('api/catalog')}catch(e){document.getElementById('list').innerHTML='<div class="empty"><h3>Не удалось загрузить каталог</h3><p>Проверьте интернет и откройте приложение снова.</p></div>';return}
+D.items.forEach(i=>{i.card=i.img.replace('nft/','card/')});
+const NOW=()=>new Date();
+const TON='<svg class="ton" viewBox="0 0 24 24"><path d="M6.5 6.5h11L12 18.5z M12 6.5v12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>';
+const EYE='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const MIN=1,MAX=30;
+const items=D.items.map((x,i)=>({...x,id:i+1}));
+{const c={};items.forEach(i=>{i.rk=c[i.set]=(c[i.set]??-1)+1;const b=i.img.split('/')[1];i.b3='layer/bg_'+b;i.f3='layer/fg_'+b})}
+const p3=(i,lazy)=>`<div class="p3"><img class="b3" src="${i.b3}" alt="" ${lazy?'loading="lazy"':''}><img class="f3" src="${i.f3}" alt="${esc(name(i))}" ${lazy?'loading="lazy"':''}><i class="shine"></i></div>`;
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>(+(+n).toFixed(3)).toString().replace('.',',');
+const nn=n=>n?'#'+n.toLocaleString('ru-RU'):'№ уточняется';
+const name=i=>i.col||'Подарок';
+const dshort=s=>new Date(s).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}).replace('.','');
+const dlong=s=>new Date(s).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+const word=d=>{const m=d%10,h=d%100;return m===1&&h!==11?'день':m>=2&&m<=4&&(h<10||h>=20)?'дня':'дней'};
+const held=new Set();
+function st(i){const s=D.sets[i.set];if(held.has(i.set))return{k:'res'};if(s.busy)return{k:'busy'};return{k:'free'}}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2300)}
+
+let F={col:[],bg:[],status:'all',sort:'def'},q='';
+const COLS=[...new Set(items.map(i=>i.col).filter(Boolean))].sort();
+const BGS=Object.keys(D.colors).filter(b=>items.some(i=>i.bg===b));
+const minP=Math.min(...Object.values(D.sets).map(s=>s.price));
+$('#hello').textContent=`${items.length} NFT и ${D.users.length} юзернеймов · от ${fmt(minP)} TON в сутки`;
+
+function renderFl(){
+  const ic={sort:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M7 12h10M10 18h4"/></svg>',col:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg>',mod:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg>',bg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.3" fill="currentColor"/><circle cx="12" cy="7.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="10" r="1.3" fill="currentColor"/></svg>',st:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'};
+  const SL={def:'Цена',cheap:'Дешевле',exp:'Дороже'},STL={all:'Статус',free:'Свободные',busy:'Занятые'};
+  $('#fl').innerHTML=`<button class="chip ${F.sort!=='def'?'on':''}" data-s="sort">${ic.sort}${SL[F.sort]}</button>
+  <button class="chip ${F.col.length?'on':''}" data-s="col">${ic.col}Коллекция${F.col.length?`<i>${F.col.length}</i>`:''}</button>
+  <button class="chip" data-s="mod">${ic.mod}Модель</button>
+  <button class="chip ${F.bg.length?'on':''}" data-s="bg">${ic.bg}Фон${F.bg.length?`<i>${F.bg.length}</i>`:''}</button>`;
+  $('#reset').hidden=!(F.col.length||F.bg.length||F.status!=='all'||F.sort!=='def'||q);
+}
+function filtered(){
+  const qq=q.trim().toLowerCase().replace(/\s/g,'');
+  let l=items.filter(i=>(!qq||name(i).toLowerCase().replace(/\s/g,'').includes(qq))&&(!F.col.length||F.col.includes(i.col||'—'))&&(!F.bg.length||F.bg.includes(i.bg)));
+  if(F.status==='free')l=l.filter(i=>st(i).k==='free');
+  if(F.status==='busy')l=l.filter(i=>st(i).k!=='free');
+  const P=i=>D.sets[i.set].price;
+  if(F.sort==='def')l.sort((a,b)=>a.rk-b.rk||a.id-b.id);
+  if(F.sort==='cheap')l.sort((a,b)=>P(a)-P(b));
+  else if(F.sort==='exp')l.sort((a,b)=>P(b)-P(a));
+    return l;
+}
+function renderList(){
+  const l=filtered();
+  $('#cnt').textContent=`Найдено: ${l.length}`;
+  if(!l.length){$('#list').innerHTML='<div class="empty"><h3>Ничего не найдено</h3><p>Попробуйте изменить поиск или фильтры.</p></div>';return}
+  $('#list').innerHTML='<div class="grid">'+l.map((i,k)=>{const s=st(i);return `<button class="card" data-id="${i.id}" style="animation-delay:${Math.min(k,12)*25}ms"><div class="ph">${p3(i,1)}</div><div class="meta"><div class="nm">${esc(name(i))}</div><div class="price">${fmt(D.sets[i.set].price)} ${TON}<small>/ сутки</small></div></div></button>`}).join('')+'</div>';
+}
+
+function open(html,foot){$('#sb').innerHTML=html;$('#sf').hidden=!foot;$('#sfi').innerHTML=foot||'';$('#sheet').classList.add('on');$('#veil').classList.add('on');$('.sh-scroll').scrollTop=0}
+function close(){$('#sheet').classList.remove('on');$('#veil').classList.remove('on');clearInterval(window._tm)}
+const head=t=>`<div class="sh-head"><h3>${t}</h3><button class="x" data-close aria-label="Закрыть">✕</button></div>`;
+
+let tmp=[];
+function pickSheet(kind){
+  if(kind==='mod'){open(head('Модель')+`<div class="note">${F.col.length?'Названия моделей добавятся автоматически, когда NFT будут сверены по ссылкам t.me/nft.':'Сначала выберите коллекцию — модели зависят от неё.'}</div>`,`<div class="foot2"><button class="btn ghost" data-close>Закрыть</button><button class="btn" data-s="col">Выбрать коллекцию</button></div>`);return}
+  if(kind==='sort'||kind==='st'){
+    const o=kind==='sort'?[['def','По умолчанию'],['cheap','Сначала дешевле'],['exp','Сначала дороже']]:[['all','Все'],['free','Свободные'],['busy','Занятые']];
+    const cur=kind==='sort'?F.sort:F.status;
+    open(head(kind==='sort'?'Сортировка':'Статус')+o.map(([k,t])=>`<button class="opt ${k===cur?'on':''}" data-one="${kind}:${k}">${t}<small>${k===cur?'✓':''}</small></button>`).join('')+'<div style="height:6px"></div>');return}
+  tmp=[...F[kind]];
+  const list=kind==='col'?[...COLS,'—']:BGS;
+  const row=v=>{const n=items.filter(i=>(kind==='col'?(i.col||'—'):i.bg)===v).length;const th=kind==='col'?`<span class="th"><img src="${items.find(i=>(i.col||'—')===v).img}" alt=""></span>`:`<span class="dot" style="background:${D.colors[v]}"></span>`;return `<button class="opt ${tmp.includes(v)?'on':''}" data-pick="${esc(v)}" data-txt="${esc(v==='—'?'без названия':v).toLowerCase()}">${th}${v==='—'?'Без названия (сверим)':esc(v)}<small>${tmp.includes(v)?'✓':n}</small></button>`};
+  open(head(kind==='col'?'Коллекция':'Фон')+`<input class="osearch" id="os" placeholder="${kind==='col'?'Поиск коллекции':'Поиск фона'}">`+`<div id="ol" data-k="${kind}">${list.map(row).join('')}</div>`,
+  `<div class="foot2"><button class="btn ghost" id="clr" data-k="${kind}">Сбросить</button><button class="btn" id="apply" data-k="${kind}">Применить</button></div>`);
+  $('#os').oninput=e=>{const v=e.target.value.toLowerCase();$$('#ol .opt').forEach(b=>b.hidden=!b.dataset.txt.includes(v))};
+}
+
+function openItem(id){
+  const it=items.find(i=>i.id==id),s=st(it),S=D.sets[it.set],mates=items.filter(i=>i.set===it.set);
+  const top=head('Аренда')+`<div class="hero live">${p3(it)}</div><p class="ttl">${esc(name(it))}</p>
+  <div class="attrs"><span><i class="dot" style="background:${D.colors[it.bg]}"></i>Фон: ${esc(it.bg)}</span></div>
+  <div class="box"><div class="row"><span>Сдаётся набором</span><b>${S.n} NFT</b></div><div class="strip">${mates.map(m=>`<div class="${m.id===it.id?'me':''}"><img src="${m.card}" alt=""></div>`).join('')}</div></div>`;
+  if(s.k!=='free'){open(top+`<div class="alert red">${s.k==='res'?'Сейчас кто-то оформляет аренду этого набора. Загляните через 15 минут.':'Этот набор сейчас арендован. Загляните чуть позже.'}</div>`,`<div class="foot2"><button class="btn ghost" data-close>Закрыть</button><button class="btn" data-v="market" data-close>К каталогу</button></div>`);return}
+  open(top+`<div class="box"><div class="row"><span>Срок аренды</span><b id="dd"></b></div><input type="range" id="days" min="${MIN}" max="${MAX}" value="${MIN}" aria-label="Срок аренды в днях"><div class="rng"><span>${MIN} дн.</span><span>${MAX} дн.</span></div></div>
+  <div class="box" id="calc"></div>
+  <p class="terms"><b>Как это работает.</b> После подтверждения оплаты администратор вручную передаст вам все ${S.n} NFT набора. По окончании срока их нужно вернуть отправителю. На время оплаты набор резервируется за вами на 15 минут.</p>
+  <label class="chk"><input type="checkbox" id="agree"> Я прочитал условия аренды и согласен</label>`,
+  `<div class="topay"><span>К оплате</span><b id="tp"></b></div><button class="btn" id="pay" data-id="${it.id}" disabled>Выбрать способ оплаты</button>`);
+  const r=$('#days'),upd=()=>{const d=+r.value,sum=S.price*d;r.style.setProperty('--p',((d-MIN)/(MAX-MIN)*100)+'%');$('#dd').textContent=d+' '+word(d);$('#calc').innerHTML=`<div class="row"><span>Цена за сутки</span><span>${fmt(S.price)} TON</span></div><div class="row"><span>Аренда за ${d} ${word(d)}</span><span>${fmt(sum)} TON</span></div><div class="row"><span>Комиссия сервиса</span><span>0 TON</span></div><div class="row total"><span>Итого</span><span>${fmt(sum)} TON</span></div>`;$('#tp').innerHTML=fmt(sum)+' TON';r.dataset.tot=sum;r.dataset.d=d};
+  r.oninput=upd;upd();$('#agree').onchange=e=>$('#pay').disabled=!e.target.checked;
+}
+
+let orders=[],ordF='all',notif=true;
+async function loadOrders(){if(!INIT){renderOrders();return}try{orders=await api('api/orders');renderOrders()}catch(e){}}
+async function payStep(id){
+  const isU=String(id).startsWith('u'),it=isU?null:items.find(i=>i.id==id),u=isU?D.users.find(x=>'u'+x.id==id):null,r=$('#days'),d=+r.dataset.d;
+  const key=isU?u.key:it.set,title=isU?'@'+u.name:name(it)+' · набор '+D.sets[it.set].n+' NFT';
+  if(!INIT){toast('Откройте RENT UP через бота @RentUpMarketBot');return}
+  const btn=$('#pay');btn.disabled=true;btn.textContent='Бронируем…';
+  let o;try{o=await api('api/orders',{method:'POST',body:JSON.stringify({lot:key,days:d})})}catch(e){btn.disabled=false;btn.textContent='Выбрать способ оплаты';toast(e.message);return}
+  held.add(key);renderList();renderUsers();loadOrders();
+  showPay(o,title);
+}
+function showPay(o,title){
+  let left=Math.max(0,Math.round((new Date(o.reserve_until)-Date.now())/1000));
+  open(head('Оплата')+`${o.network!=='mainnet'?'<div class="alert">Тестовый режим (testnet): платите тестовыми TON.</div>':''}
+  <div class="box"><div class="row"><span>Заказ</span><b>${esc(o.code)}</b></div><div class="row"><span>Товар</span><span>${esc(title)}</span></div><div class="row"><span>Срок</span><span>${o.days} ${word(o.days)}</span></div><div class="row total"><span>К оплате</span><span>${esc(o.amount)} TON</span></div></div>
+  <div class="box"><div class="sub" style="margin:0">Адрес получателя</div><div class="addr">${esc(o.address)}</div><button class="chip" data-copy="${esc(o.address)}">Скопировать адрес</button>
+  <div class="sub" style="margin:12px 0 0">Комментарий к переводу — <b style="color:var(--warn)">обязательно</b></div><div class="addr">${esc(o.code)}</div><button class="chip" data-copy="${esc(o.code)}">Скопировать комментарий</button>
+  <div class="row" style="margin-top:12px"><span>Бронь действует ещё</span><b style="color:var(--warn)" id="tm"></b></div></div>
+  <p class="terms">Без комментария с номером заказа оплата не засчитается автоматически. RENT UP никогда не просит сид-фразу, пароли или коды Telegram.</p>`,
+  `<button class="btn" id="tk" data-url="${esc((o.links||{}).tonkeeper||'')}">Оплатить в Tonkeeper</button><div style="height:8px"></div><button class="btn ghost" id="chk" data-code="${esc(o.code)}">Я оплатил — проверить</button>`);
+  const tm=()=>{const e=$('#tm');if(e)e.textContent=String(left/60|0).padStart(2,'0')+':'+String(left%60).padStart(2,'0')};tm();
+  clearInterval(window._tm);window._tm=setInterval(()=>{left--;tm();if(left<=0){clearInterval(window._tm);close();toast('Бронь истекла');loadOrders()}},1000);
+}
+async function checkPay(code){
+  try{const o=await api('api/orders/'+encodeURIComponent(code)+'/check',{method:'POST'});
+    if(o.status==='paid'||o.status==='active'){close();toast('Оплата получена! Ждите выдачу');loadOrders()}
+    else if(o.status==='reserved')toast('Оплата пока не найдена. Подождите 1–2 минуты');
+    else{toast('Статус: '+(OST[o.status]||[o.status])[0]);loadOrders()}}catch(e){toast(e.message)}
+}
+const OST={reserved:['Ожидает оплаты','var(--warn)'],paid:['Оплачено — ждёт выдачи','var(--acc)'],active:['Активна','var(--acc)'],ended:['Срок вышел — верните актив','var(--warn)'],closed:['Завершена','var(--mute)'],expired:['Бронь истекла','var(--bad)'],cancelled:['Отменена','var(--bad)']};
+const OGRP={all:null,active:['paid','active'],reserved:['reserved'],done:['ended','closed'],cancel:['expired','cancelled']};
+const othumb=o=>o.kind==='user'?`<div class="ut"><b style="font-size:8px;padding:0 3px">${esc(o.title)}</b></div>`:`<img src="${(items.find(i=>i.set===o.lot)||{}).card||''}" alt="">`;
+function renderOrders(){
+  $('#ordSub').textContent=`${orders.filter(o=>o.status==='active').length} активных · ${orders.length} всего`;
+  $('#ordChips').innerHTML=[['all','Все'],['active','Активные'],['reserved','Ожидают оплаты'],['done','Завершённые'],['cancel','Отменённые']].map(([k,t])=>`<button class="chip ${k===ordF?'on':''}" data-o="${k}">${t}</button>`).join('');
+  const l=orders.filter(o=>!OGRP[ordF]||OGRP[ordF].includes(o.status));
+  $('#ordList').innerHTML=!INIT?'<div class="empty"><h3>Откройте через бота</h3><p>Ваши аренды видны, когда RENT UP открыт из @RentUpMarketBot.</p></div>':l.length?l.map(o=>`<div class="ord" data-code="${esc(o.code)}"><div class="th">${othumb(o)}</div><div style="flex:1"><div class="nm">${esc(o.title)}</div><div class="num">Заказ ${esc(o.code)} · ${o.days} ${word(o.days)} · ${esc(o.amount)} TON${o.ends_at?' · до '+new Date(o.ends_at).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):''}</div><div class="s" style="color:${(OST[o.status]||['',''])[1]}">${(OST[o.status]||[o.status])[0]}</div></div></div>`).join(''):'<div class="empty"><h3>Здесь пока пусто</h3><p>Оформленные аренды появятся в этом разделе.</p></div>';
+}
+function renderProfile(){
+  const U=(TG&&TG.initDataUnsafe&&TG.initDataUnsafe.user)||null;
+  const nm=U?[U.first_name,U.last_name].filter(Boolean).join(' '):'Гость';
+  const ini=(U&&U.first_name?U.first_name[0]:'R').toUpperCase();
+  $('#v-profile').innerHTML=`<div class="prof"><div class="ava">${esc(ini)}</div><div><div style="font:600 17px/1.2 Unbounded,sans-serif">${esc(nm)}</div><div class="sub" style="margin:3px 0 0">${U?(U.username?'@'+esc(U.username)+' · ':'')+'ID '+U.id:'Откройте через бота'}</div></div></div>
+  <div class="stats"><div><b>${orders.length}</b><span>Заказов</span></div><div><b>${orders.filter(o=>o.status==='active').length}</b><span>Активных</span></div><div><b>${orders.filter(o=>['paid','active','ended','closed'].includes(o.status)).length}</b><span>Оплачено</span></div></div>
+  <button class="li" data-v="orders">История заказов <span>›</span></button>
+  <button class="li" id="sup">Поддержка <span>написать в бот ›</span></button>`;
+}
+
+let uq='',us='def';
+const up=u=>u.price;
+const uhold=u=>held.has(u.key)?'res':(u.busy?'busy':'free');
+const utile=n=>`<div class="ut"><b>@${esc(n)}</b></div>`;
+function renderUsers(){
+  $('#ufl').innerHTML=[['def','По умолчанию'],['short','Короткие'],['long','Длинные'],['cheap','Дешевле'],['exp','Дороже'],['az','А–Я']].map(([k,t])=>`<button class="chip ${k===us?'on':''}" data-us="${k}">${t}</button>`).join('');
+  const qq=uq.trim().toLowerCase().replace(/^@/,'');
+  let l=D.users.filter(u=>u.name.includes(qq));
+  if(us==='az')l=[...l].sort((a,b)=>a.name.localeCompare(b.name));
+  if(us==='short')l=[...l].sort((a,b)=>a.name.length-b.name.length||a.name.localeCompare(b.name));
+  if(us==='cheap')l=[...l].sort((a,b)=>up(a)-up(b)||a.name.localeCompare(b.name));
+  if(us==='exp')l=[...l].sort((a,b)=>up(b)-up(a)||a.name.localeCompare(b.name));
+  if(us==='long')l=[...l].sort((a,b)=>b.name.length-a.name.length||a.name.localeCompare(b.name));
+  $('#ucnt').textContent=`Найдено: ${l.length}`;
+  $('#ulist').innerHTML=l.length?'<div class="grid">'+l.map((u,k)=>`<button class="card" data-u="${u.id}" style="animation-delay:${Math.min(k,12)*25}ms"><div class="ph">${utile(u.name)}</div><div class="meta"><div class="nm">@${esc(u.name)}</div><div class="price">${fmt(up(u))} ${TON}<small>/ сутки</small></div></div></button>`).join('')+'</div>':'<div class="empty"><h3>Ничего не найдено</h3><p>Попробуйте другой запрос.</p></div>';
+}
+function openUser(id){
+  const u=D.users.find(x=>x.id==id),k=uhold(u),P=up(u);
+  const top=head('Аренда')+`<div class="hero">${utile(u.name)}</div><p class="ttl">@${esc(u.name)}</p><div class="attrs"><span>Юзернейм Telegram</span></div>`;
+  if(k!=='free'){open(top+`<div class="alert red">${k==='res'?'Сейчас кто-то оформляет аренду этого юзернейма. Загляните через 15 минут.':'Этот юзернейм сейчас арендован. Загляните чуть позже.'}</div>`,`<div class="foot2"><button class="btn ghost" data-close>Закрыть</button><button class="btn" data-v="market" data-close>К каталогу</button></div>`);return}
+  open(top+`<div class="box"><div class="row"><span>Срок аренды</span><b id="dd"></b></div><input type="range" id="days" min="${MIN}" max="${MAX}" value="${MIN}" aria-label="Срок аренды в днях"><div class="rng"><span>${MIN} дн.</span><span>${MAX} дн.</span></div></div>
+  <div class="box" id="calc"></div>
+  <p class="terms"><b>Как это работает.</b> После подтверждения оплаты администратор вручную привяжет юзернейм к вашему аккаунту. По окончании срока он возвращается владельцу. На время оплаты юзернейм резервируется за вами на 15 минут.</p>
+  <label class="chk"><input type="checkbox" id="agree"> Я прочитал условия аренды и согласен</label>`,
+  `<div class="topay"><span>К оплате</span><b id="tp"></b></div><button class="btn" id="pay" data-id="u${u.id}" disabled>Выбрать способ оплаты</button>`);
+  const r=$('#days'),upd=()=>{const d=+r.value,sum=P*d;r.style.setProperty('--p',((d-MIN)/(MAX-MIN)*100)+'%');$('#dd').textContent=d+' '+word(d);$('#calc').innerHTML=`<div class="row"><span>Цена за сутки</span><span>${fmt(P)} TON</span></div><div class="row"><span>Аренда за ${d} ${word(d)}</span><span>${fmt(sum)} TON</span></div><div class="row"><span>Комиссия сервиса</span><span>0 TON</span></div><div class="row total"><span>Итого</span><span>${fmt(sum)} TON</span></div>`;$('#tp').innerHTML=fmt(sum)+' TON';r.dataset.tot=sum;r.dataset.d=d};
+  r.oninput=upd;upd();$('#agree').onchange=e=>$('#pay').disabled=!e.target.checked;
+}
+
+const tilt=(el,x,y)=>{el.style.setProperty('--x',x.toFixed(3));el.style.setProperty('--y',y.toFixed(3));const p=el.querySelector('.p3');if(p){p.style.setProperty('--x',x.toFixed(3));p.style.setProperty('--y',y.toFixed(3))}};
+document.addEventListener('pointermove',e=>{const c=e.target.closest('.card,.hero');if(!c||!c.querySelector('.p3'))return;const r=c.getBoundingClientRect();const x=Math.max(-1,Math.min(1,((e.clientX-r.left)/r.width-.5)*2)),y=Math.max(-1,Math.min(1,((e.clientY-r.top)/r.height-.5)*2));tilt(c,x,y);c.classList.add('tilt')},{passive:true});
+document.addEventListener('pointerout',e=>{const c=e.target.closest('.card,.hero');if(c&&!c.contains(e.relatedTarget)){tilt(c,0,0);c.classList.remove('tilt')}});
+document.addEventListener('pointerup',e=>{const c=e.target.closest('.card');if(c&&e.pointerType!=='mouse'){tilt(c,0,0);c.classList.remove('tilt')}});
+window.addEventListener('deviceorientation',e=>{if(e.gamma==null)return;const h=document.querySelector('#sheet.on .hero');if(!h)return;tilt(h,Math.max(-1,Math.min(1,e.gamma/25)),Math.max(-1,Math.min(1,(e.beta-45)/25)))},{passive:true});
+
+function go(v){$$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));$$('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='orders')renderOrders();if(v==='profile')renderProfile();scrollTo(0,0)}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button,#veil');if(!t)return;const d=t.dataset;
+  if(t.id==='veil'||t.hasAttribute('data-close'))return close();
+  if(d.kind){$$('.seg button').forEach(b=>b.classList.toggle('on',b===t));$('#nftBox').hidden=d.kind!=='nft';$('#userBox').hidden=d.kind==='nft'}
+  else if(d.s)pickSheet(d.s);
+  else if(d.one){const [k,v]=d.one.split(':');if(k==='sort')F.sort=v;else F.status=v;close();renderFl();renderList()}
+  else if(d.pick!==undefined){const v=d.pick;tmp=tmp.includes(v)?tmp.filter(x=>x!==v):[...tmp,v];t.classList.toggle('on');t.querySelector('small').textContent=tmp.includes(v)?'✓':items.filter(i=>($('#ol').dataset.k==='col'?(i.col||'—'):i.bg)===v).length}
+  else if(t.id==='apply'){F[d.k]=tmp;close();renderFl();renderList()}
+  else if(t.id==='clr'){F[d.k]=[];close();renderFl();renderList()}
+  else if(t.id==='reset'){F={col:[],bg:[],status:'all',sort:'def'};q='';$('#q').value='';renderFl();renderList()}
+  else if(d.us){us=d.us;renderUsers()}
+  else if(d.u)openUser(d.u);
+  else if(t.classList.contains('card'))openItem(d.id);
+  else if(t.id==='pay')payStep(d.id);
+  else if(t.id==='tk'){const u=t.dataset.url;if(!u)return toast('Кошелёк для оплаты не настроен');try{TG&&TG.openLink?TG.openLink(u):window.open(u,'_blank')}catch(e){location.href=u}}
+  else if(t.id==='chk')checkPay(t.dataset.code);
+  else if(d.copy!==undefined){navigator.clipboard.writeText(d.copy).then(()=>toast('Скопировано'),()=>toast('Не удалось скопировать — выделите текст вручную'))}
+  else if(d.o){ordF=d.o;renderOrders()}
+  else if(d.v)go(d.v);
+  else if(t.id==='sup'){try{TG.openTelegramLink('https://t.me/RentUpMarketBot?start=support')}catch(e){toast('Напишите /support в боте')}}
+});
+$('#q').addEventListener('input',e=>{q=e.target.value;renderFl();renderList()});
+$('#uq').addEventListener('input',e=>{uq=e.target.value;renderUsers()});
+document.addEventListener('click',e=>{const c=e.target.closest('.ord[data-code]');if(!c)return;const o=orders.find(x=>x.code===c.dataset.code);if(o&&o.status==='reserved'&&new Date(o.reserve_until)>Date.now())showPay(o,o.title)});
+renderFl();renderList();renderUsers();loadOrders();
+})();
+</script>
+</body>
+</html>
