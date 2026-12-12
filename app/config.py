@@ -13,7 +13,11 @@ ADMIN_ID = int(_env("ADMIN_TELEGRAM_ID", "0") or 0)
 PUBLIC_URL = (_env("PUBLIC_URL") or _env("RENDER_EXTERNAL_URL")).rstrip("/")
 
 # Секрет для вебхука Telegram (любая длинная случайная строка).
-WEBHOOK_SECRET = _env("WEBHOOK_SECRET", "change-me-please")
+# Telegram разрешает в секрете только A-Z a-z 0-9 _ -, поэтому превращаем
+# любую строку в безопасный hex-хеш.
+import hashlib as _hashlib
+WEBHOOK_SECRET = _hashlib.sha256(
+    (_env("WEBHOOK_SECRET") or BOT_TOKEN or "rentup").encode()).hexdigest()
 
 # База данных. Render отдаёт адрес вида postgresql://...
 _db = _env("DATABASE_URL", "sqlite+aiosqlite:///./rentup.db")
